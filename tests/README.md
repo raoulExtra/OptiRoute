@@ -2,22 +2,16 @@
 
 ## Directory Structure
 ```
-tests/
-├── README.md                       # This file
-├── TEST_EXECUTION_PLAN.md          # Execution guidance
-├── validation/
-│   ├── request_validation_cases.json
-│   └── error_response_cases.json
-├── responses/
-│   └── response_templates.json
-├── audit/
-│   └── audit_requirements.json
-├── integration/
-│   └── integration_test_scenarios.json
-├── functional_requirements.json
-├── functional_requirements_mapping.json
-├── non_functional_test_cases.json
-├── performance_requirements.json
+project_002/
+├── src/py/
+│   ├── api.py               # API implementation
+│   └── tests/unit/          # Unit tests
+├── tests/                   # Integration test artifacts
+│   ├── validation/
+│   ├── responses/
+│   ├── audit/
+│   ├── integration/
+│   └── *.json
 ```
 
 ## Overview

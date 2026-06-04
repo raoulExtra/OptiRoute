@@ -2,7 +2,8 @@
 
 import json
 import sys
-sys.path.insert(0, '.')
+import os
+sys.path.insert(0, '/home/peter/sync/project_002/src/py')
 from api import handle_request
 
 def test_minimal_valid():
