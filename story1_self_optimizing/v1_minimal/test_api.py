@@ -17,6 +17,7 @@ def test_minimal_valid():
     assert status == 200
     assert "request_id" in response
     assert response["outcome"] == "success"
+    assert "result_location" in response["result"]
     print("PASS: test_minimal_valid")
 
 def test_missing_intent():

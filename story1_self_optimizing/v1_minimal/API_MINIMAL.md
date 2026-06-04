@@ -15,7 +15,10 @@
 {
   "request_id": "550e8400-e29b-41d4-a716-446655440000",
   "outcome": "success",
-  "result": {"status": "completed"},
+  "result": {
+    "status": "completed",
+    "result_location": "/api/v1/results/550e8400-e29b-41d4-a716-446655440000"
+  },
   "timestamp": "2026-06-04T07:50:00Z"
 }
 ```

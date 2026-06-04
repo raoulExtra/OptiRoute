@@ -32,7 +32,10 @@ def handle_request(body):
     return {
         "request_id": request_id,
         "outcome": "success",
-        "result": {"status": "completed"},
+        "result": {
+            "status": "completed",
+            "result_location": f"/api/v1/results/{request_id}"
+        },
         "timestamp": datetime.utcnow().isoformat() + "Z"
     }, 200
 
