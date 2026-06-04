@@ -54,3 +54,13 @@ The API would:
 ## 7. Human-friendly summary
 This API is not meant to be mysterious.
 It is a structured way to ask for a smart decision, while keeping a trustworthy record of what happened.
+
+## 8. Autonomous Agent Perspective
+For self-improving AI agents, the API enables:
+- Dynamic goal adaptation based on environmental changes
+- Multi-agent coordination without collisions
+- Self-auditing and explainability
+- Safety-aligned decision making
+- Resource-aware operation under constraints
+
+See `radical_agent_api/user_stories_and_use_cases.md` for comprehensive user stories covering both human and autonomous agent perspectives.
