@@ -59,3 +59,6 @@ The response can return:
 
 ## 7. Summary
 This is the most radical API idea in this project because it pushes toward compact, high-performance, audit-ready agent communication, while still being immediately usable with current tools and agent architectures.
+
+## 8. User Stories and Use Cases
+See `user_stories_and_use_cases.md` for detailed user stories and use cases.
