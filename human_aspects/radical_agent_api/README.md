@@ -62,3 +62,9 @@ This is the most radical API idea in this project because it pushes toward compa
 
 ## 8. User Stories and Use Cases
 See `user_stories_and_use_cases.md` for detailed user stories and use cases.
+
+### Human-Centric Stories
+For human operators and developers, see `user_stories_and_use_cases.md`.
+
+### Autonomous Agent Stories
+For self-improving AI agents, see `autonomous_agent_user_stories.md`.

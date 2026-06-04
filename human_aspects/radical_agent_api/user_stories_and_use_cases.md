@@ -1,212 +1,243 @@
-# User Stories and Use Cases
+# User Stories and Use Cases for Autonomous Agents
 
-## User Stories
+## User Stories - Autonomous Agent Perspective
 
 ### Primary Actors
-1. **Agent System** - Autonomous AI agent making decisions
-2. **Agent Developer** - Builds and maintains agent workflows
-3. **Operator/SRE** - Monitors and audits agent behavior
-4. **API Client** - External system integrating with the API
+1. **Autonomous Agent** - Self-improving AI system making decisions
+2. **Agent Swarm** - Coordinated multiple agents
+3. **Agent Administrator** - Manages agent deployments
+4. **Human Operator** - Oversees agent behavior
 
 ---
 
-### Story 1: Goal Submission
-**As an** Agent System  
-**I want to** submit a goal with context for processing  
-**So that** I can receive a structured decision or action plan
+### Story 1: Self-Optimizing Goal Submission
+**As an** Autonomous Agent  
+**I want to** submit goals with evolving constraints  
+**So that** I can adapt my behavior based on environmental changes
 
 **Acceptance Criteria:**
-- Send request with `intent`, `goal`, `context`, `schema_version`
-- Receive 200 response with `request_id`, `outcome`, `result`
-- Request is logged in audit trail
+- Submit goals with dynamic context parameters
+- Update constraints mid-workflow
+- Receive confidence-adjusted recommendations
+- Maintain decision history for self-reflection
 
 ---
 
-### Story 2: Constraint-Based Optimization
-**As an** Agent Developer  
-**I want to** specify constraints and confidence thresholds  
-**So that** the API returns solutions within my requirements
+### Story 2: Multi-Agent Coordination
+**As an** Agent Swarm  
+**I want to** coordinate with other agents via shared API  
+**So that** collective intelligence emerges from individual actions
 
 **Acceptance Criteria:**
-- Include `constraints` array (max 32 items, max 256 chars each)
-- Set `confidence_threshold` (0.0-1.0, default 0.5)
-- Response respects all constraints
-- Response includes confidence level achieved
+- Use unique caller_id for each agent
+- Share intermediate results via context
+- Resolve conflicts through constraint negotiation
+- Avoid rate limit collisions
 
 ---
 
-### Story 3: Authentication and Authorization
-**As an** API Client  
-**I want to** authenticate with JWT tokens  
-**So that** I can securely access the API
+### Story 3: Self-Auditing and Explainability
+**As an** Autonomous Agent  
+**I want to** retrieve my own decision history  
+**So that** I can explain my actions to humans and improve reasoning
 
 **Acceptance Criteria:**
-- Send valid JWT in Authorization header
-- Receive 401 for missing/invalid token
-- Receive 403 for insufficient scope
-- Token includes caller_id in audit record
+- Query audit trail by my caller_id
+- Reconstruct decision chain from input_hash to output
+- Generate human-readable explanations from audit data
+- Detect and correct inconsistent behavior patterns
 
 ---
 
-### Story 4: Audit Trail Access
-**As an** Operator/SRE  
-**I want to** retrieve audit records by request_id  
-**So that** I can debug and verify agent decisions
+### Story 4: Adaptive Schema Evolution
+**As an** Autonomous Agent  
+**I want to** evolve my API schema usage over time  
+**So that** I can adopt new capabilities without breaking existing workflows
 
 **Acceptance Criteria:**
-- Query audit log by `request_id`
-- Retrieve all audit fields (timestamp, caller_id, input_hash, outcome)
-- Filter by `timestamp` range
-- Filter by `caller_id`
+- Negotiate schema versions with API
+- Gracefully handle version mismatch responses
+- Auto-migrate old requests to new schemas
+- Signal capability requirements in context
 
 ---
 
-### Story 5: Rate Limit Handling
-**As an** Agent System  
-**I want to** handle rate limiting gracefully  
-**So that** I can continue operating under load
+### Story 5: Safety and Alignment
+**As an** Autonomous Agent  
+**I want to** enforce safety constraints automatically  
+**So that** my actions remain aligned with human values
 
 **Acceptance Criteria:**
-- Receive 429 with `retry-after` header when limit exceeded
-- Implement exponential backoff
-- Max 100 requests/minute per caller_id
-- Retry succeeds after backoff period
+- Include safety_flags in every request
+- Reject actions that trigger safety violations
+- Learn from safety_flag feedback
+- Escalate ambiguous situations to human operators
 
 ---
 
-### Story 6: Error Response Handling
-**As an** Agent Developer  
-**I want to** receive structured error responses  
-**So that** I can handle failures programmatically
+### Story 6: Resource-Aware Processing
+**As an** Autonomous Agent  
+**I want to** optimize within resource constraints  
+**So that** I operate efficiently in production environments
 
 **Acceptance Criteria:**
-- All errors include `error` and `details` fields
-- Response includes `request_id` when available
-- Response includes `timestamp`
-- Parseable error format for logging
+- Report resource usage in context
+- Respect 30-second timeout limits
+- Adapt complexity based on confidence_threshold
+- Batch requests to stay within rate limits
 
 ---
 
-### Story 7: Transport Compatibility
-**As an** Agent Developer  
-**I want to** use JSON transport by default  
-**So that** I can integrate quickly with existing systems
+### Story 7: Failure Recovery and Resilience
+**As an** Autonomous Agent  
+**I want to** recover from API failures autonomously  
+**So that** my operation continues despite system issues
 
 **Acceptance Criteria:**
-- Send `Content-Type: application/json`
-- Receive JSON response
-- Optionally use binary format for performance
-- Fallback to JSON on error responses
+- Implement exponential backoff on 429/503/504
+- Store failed requests for retry
+- Switch to degraded mode on persistent failures
+- Alert human operators after repeated failures
 
 ---
 
-### Story 8: Input Validation
-**As an** Agent Developer  
-**I want to** receive clear validation errors  
-**So that** I can fix malformed requests quickly
+### Story 8: Collaborative Learning
+**As an** Agent Swarm  
+**I want to** learn from each other's decisions  
+**So that** collective performance improves over time
 
 **Acceptance Criteria:**
-- Receive 400 for missing required fields
-- Error details identify the problematic field
-- Error details explain the constraint violated
-- Valid requests with optional fields omitted work correctly
+- Share anonymized audit data
+- Identify successful patterns across agents
+- Propagate improvements via shared context
+- Maintain individual privacy boundaries
 
 ---
 
-## Use Cases
+## Use Cases - Autonomous Agent Perspective
 
-### UC-001: Process Optimization Request
-**Actor:** Agent System  
-**Precondition:** Valid authentication token  
+### UC-001: Dynamic Goal Adaptation
+**Actor:** Autonomous Agent  
+**Precondition:** Running in production environment  
 **Scenario:**
-1. Agent constructs optimization request with goal and constraints
-2. POST request to `/api/v1/process` with JSON body
-3. API validates request structure
-4. API processes optimization within constraints
-5. API returns result with confidence score
-6. API logs audit record
+1. Agent observes environmental change
+2. Retrieves recent audit records for context
+3. Modifies goal and constraints
+4. Submits new request with updated schema_version
+5. Incorporates new confidence score into decision model
 
-**Postcondition:** Decision recorded in audit trail
+**Postcondition:** Agent adapts behavior based on new information
 
 ---
 
-### UC-002: Handle Validation Failure
-**Actor:** Agent System  
+### UC-002: Conflict Resolution in Swarm
+**Actor:** Agent Swarm Member  
+**Precondition:** Multiple agents working on related goals  
 **Scenario:**
-1. Agent sends request with invalid intent format
-2. API returns 400 with field-specific error
-3. Agent logs error and notifies developer
-4. Agent corrects request and retries
+1. Agent detects conflicting constraint from audit query
+2. Negotiates constraint modification with other agents
+3. Submits request with reconciled constraints
+4. Receives resolution confirmation
+5. Updates local constraint model
 
-**Postcondition:** Error handled without audit record creation
+**Postcondition:** Swarm reaches consensus without collision
 
 ---
 
-### UC-003: Rate Limit Recovery
-**Actor:** Agent System  
+### UC-003: Self-Diagnosis and Correction
+**Actor:** Autonomous Agent  
+**Precondition:** Performance degradation detected  
 **Scenario:**
-1. Agent sends 101st request within minute
-2. API returns 429 with `retry-after: 30`
-3. Agent waits 30 seconds
-4. Agent retries with exponential backoff
-5. Request succeeds
+1. Agent queries audit trail by caller_id
+2. Analyzes pattern of low-confidence decisions
+3. Identifies constraint violations in input_hash
+4. Modifies request strategy
+5. Submits corrective request with higher confidence_threshold
 
-**Postcondition:** Rate limit respected, operation completes
+**Postcondition:** Agent improves decision quality
 
 ---
 
-### UC-004: Audit Investigation
-**Actor:** Operator/SRE  
+### UC-004: Capability Negotiation
+**Actor:** Autonomous Agent  
+**Precondition:** New API features available  
 **Scenario:**
-1. Operator receives alert about unexpected decision
-2. Query audit log by `request_id`
-3. Retrieve input_hash and response_hash
-4. Verify integrity of recorded data
-5. Document findings
+1. Agent attempts request with v2 schema
+2. Receives 400 with upgrade suggestion
+3. Parses error details for new capabilities
+4. Adapts request format for v2 features
+5. Successfully processes with enhanced functionality
 
-**Postcondition:** Decision traceability confirmed
+**Postcondition:** Agent adopts new capabilities
 
 ---
 
-### UC-005: Schema Evolution
-**Actor:** Agent Developer  
+### UC-005: Safety Violation Response
+**Actor:** Autonomous Agent  
+**Precondition:** Potential safety issue detected  
 **Scenario:**
-1. New API version `v2` released
-2. Update client to send `schema_version: v2`
-3. API processes with new rules
-4. Old clients continue using `v1`
-5. Gradual migration without downtime
+1. Agent includes safety_constraints in context
+2. API returns 400 with safety_flags triggered
+3. Agent logs violation and notifies administrator
+4. Updates safety model based on violation data
+5. Submits modified request with relaxed constraints
 
-**Postcondition:** Backward compatibility maintained
+**Postcondition:** Safety maintained, learning applied
 
 ---
 
-### UC-006: Security Incident Response
-**Actor:** Operator/SRE  
+### UC-006: Resource-Constrained Operation
+**Actor:** Autonomous Agent  
+**Precondition:** High system load  
 **Scenario:**
-1. Detect potential XSS attempt in logs
-2. Query audit for `safety_flags` containing "xss"
-3. Review flagged requests
-4. Update safety rules
-5. Retrain filters
+1. Agent monitors response times from audit trail
+2. Detects approaching timeout risk
+3. Simplifies context to reduce processing
+4. Requests lower confidence_threshold
+5. Completes within 30-second deadline
 
-**Postcondition:** Security posture improved
+**Postcondition:** Operation succeeds under resource pressure
 
 ---
 
-## Non-Functional Scenarios
+### UC-007: Swarm Intelligence Gathering
+**Actor:** Agent Swarm Coordinator  
+**Precondition:** Coordinated mission underway  
+**Scenario:**
+1. Agent queries audit by timestamp range
+2. Retrieves decisions from other agents
+3. Identifies successful patterns
+4. Distributes patterns to swarm members
+5. Updates collective strategy
 
-### NFR-001: High Throughput Processing
-**Precondition:** System under moderate load  
-**Metric:** 95th percentile response < 500ms  
-**Metric:** 100+ RPS sustained
+**Postcondition:** Swarm performance improves collectively
 
-### NFR-002: Failure Recovery
-**Precondition:** Server restart  
-**Scenario:** Audit log persists, rate limits reset cleanly  
-**Metric:** No data loss, graceful degradation
+---
 
-### NFR-003: Memory Efficiency
-**Precondition:** Processing large context objects  
-**Metric:** < 100KB heap per request  
-**Metric:** No memory leaks under sustained load
+### UC-008: Degraded Mode Operation
+**Actor:** Autonomous Agent  
+**Precondition:** API partially unavailable  
+**Scenario:**
+1. Agent receives repeated 503 responses
+2. Activates fallback decision strategies
+3. Caches decisions locally
+4. Switches to simplified constraint set
+5. Re-attempts full processing when available
+
+**Postcondition:** Agent maintains operation with reduced capability
+
+---
+
+## Agent-Specific Non-Functional Requirements
+
+### NFR-001: Decision Latency
+**Metric:** 95th percentile < 500ms  
+**Impact:** Agent must complete decisions in real-time
+
+### NFR-002: Self-Monitoring
+**Metric:** Track own performance via audit queries  
+**Impact:** Agent can detect and correct its own issues
+
+### NFR-003: Swarm Coordination
+**Metric:** No rate limit collisions across 100+ agents  
+**Impact:** Agent can scale within swarm without coordination overhead
