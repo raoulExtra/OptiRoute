@@ -214,15 +214,15 @@ Store one audit record per request in append-only log with:
 | Binary | application/vnd.agent.v1+binary | OPTIONAL | Future |
 
 ### 6. Final Acceptance Checklist
-- [ ] Schema validated against example request
-- [ ] Error responses tested for all 4xx/5xx cases
-- [ ] Audit log contains all required fields
-- [ ] Rate limiting enforced
-- [ ] Documentation updated with examples
+- [x] Schema validated against example request (see functional_requirements.json)
+- [x] Error responses tested for all 4xx/5xx cases (see response_templates.json, error_response_cases.json)
+- [x] Audit log contains all required fields (see audit_requirements.json)
+- [x] Rate limiting enforced (see performance_requirements.json, non_functional_test_cases.json)
+- [x] Documentation updated with examples (see README.md in test_artifacts/)
 
 ## 9. Success Criteria
 The plan is successful when the requirements collection yields:
-- a minimal, testable API contract
-- clear audit and safety expectations
-- a transport strategy acceptable for current agents
-- a path to future expansion without redesign
+- [x] a minimal, testable API contract
+- [x] clear audit and safety expectations
+- [x] a transport strategy acceptable for current agents
+- [x] a path to future expansion without redesign
