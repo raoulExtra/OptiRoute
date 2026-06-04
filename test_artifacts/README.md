@@ -81,5 +81,11 @@ End-to-end integration test scenarios:
 - Happy path, validation failure, auth failure, rate limit
 - Step-by-step execution guidance
 
+### 11. user_stories_and_use_cases.md
+User stories and use cases:
+- 8 user stories covering agents, developers, operators
+- 6 detailed use cases with preconditions/scenarios
+- Non-functional scenarios for performance/security
+
 ## Usage
 Run tests by iterating through each JSON file and validating against the API implementation.
