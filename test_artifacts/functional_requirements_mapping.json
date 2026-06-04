@@ -1,0 +1,163 @@
+{
+  "functional_requirements_mapping": {
+    "req_001_intent_validation": {
+      "requirement": "Intent must be non-empty string, max 64 chars, alphanumeric with underscores",
+      "test_files": ["request_validation_cases.json", "error_response_cases.json"],
+      "test_ids": [
+        "missing_intent",
+        "empty_intent",
+        "intent_too_long",
+        "intent_invalid_chars"
+      ],
+      "expected_behavior": "Reject with 400, field-specific error"
+    },
+    "req_002_goal_validation": {
+      "requirement": "Goal must be non-empty string, max 4096 chars",
+      "test_files": ["request_validation_cases.json", "error_response_cases.json"],
+      "test_ids": [
+        "missing_goal",
+        "empty_goal",
+        "goal_too_long"
+      ],
+      "expected_behavior": "Reject with 400, field-specific error"
+    },
+    "req_003_context_validation": {
+      "requirement": "Context must be object with string keys and primitive values",
+      "test_files": ["request_validation_cases.json"],
+      "test_ids": [
+        "missing_context",
+        "context_wrong_type",
+        "context_nested_object",
+        "context_function",
+        "context_array_value"
+      ],
+      "expected_behavior": "Reject with 400, field-specific error"
+    },
+    "req_004_schema_version_validation": {
+      "requirement": "Schema version required, pattern vN where N is integer",
+      "test_files": ["request_validation_cases.json", "error_response_cases.json"],
+      "test_ids": [
+        "missing_schema_version",
+        "schema_version_invalid_format"
+      ],
+      "expected_behavior": "Reject with 400, field-specific error"
+    },
+    "req_005_constraints_validation": {
+      "requirement": "Optional, max 32 items, max 256 chars each, non-empty strings",
+      "test_files": ["request_validation_cases.json", "error_response_cases.json"],
+      "test_ids": [
+        "constraints_too_many",
+        "constraint_too_long",
+        "empty_constraint"
+      ],
+      "expected_behavior": "Reject with 400, field-specific error"
+    },
+    "req_006_confidence_threshold_validation": {
+      "requirement": "Optional, float 0.0-1.0, default 0.5",
+      "test_files": ["request_validation_cases.json", "error_response_cases.json"],
+      "test_ids": [
+        "confidence_threshold_low",
+        "confidence_threshold_high"
+      ],
+      "expected_behavior": "Reject with 400, field-specific error"
+    },
+    "req_007_audit_creation": {
+      "requirement": "Create audit record for every accepted request",
+      "test_files": ["audit_requirements.json"],
+      "test_ids": [
+        "audit_record_created",
+        "audit_input_hash",
+        "audit_response_hash",
+        "audit_timestamp_format",
+        "audit_request_id_format",
+        "audit_outcome_values",
+        "audit_safety_flags"
+      ],
+      "expected_behavior": "Audit record stored with all required fields"
+    },
+    "req_008_rate_limiting": {
+      "requirement": "100 requests per minute per caller_id",
+      "test_files": ["non_functional_test_cases.json"],
+      "test_ids": [
+        "rate_limit_stress"
+      ],
+      "expected_behavior": "Return 429 after limit exceeded"
+    },
+    "req_009_authentication": {
+      "requirement": "All requests require valid authentication",
+      "test_files": ["non_functional_test_cases.json"],
+      "test_ids": [
+        "auth_required",
+        "invalid_token",
+        "insufficient_scope",
+        "jwt_expired",
+        "jwt_malformed"
+      ],
+      "expected_behavior": "Return 401 or 403"
+    },
+    "req_010_response_codes": {
+      "requirement": "Return appropriate HTTP status codes",
+      "test_files": ["response_templates.json"],
+      "test_ids": [
+        "success",
+        "rejected",
+        "unauthorized",
+        "forbidden",
+        "rate_limited",
+        "internal_error",
+        "service_unavailable",
+        "timeout"
+      ],
+      "expected_behavior": "Correct status code per scenario"
+    },
+    "req_011_error_format": {
+      "requirement": "All errors include 'error' and 'details' fields",
+      "test_files": ["response_templates.json"],
+      "test_ids": [
+        "rejected",
+        "unauthorized",
+        "forbidden",
+        "rate_limited",
+        "internal_error",
+        "service_unavailable"
+      ],
+      "expected_behavior": "Error response with error and details fields"
+    },
+    "req_012_content_type": {
+      "requirement": "JSON mandatory, Content-Type required",
+      "test_files": ["non_functional_test_cases.json"],
+      "test_ids": [
+        "json_content_type",
+        "missing_content_type",
+        "unsupported_content_type"
+      ],
+      "expected_behavior": "Accept JSON, reject missing/unsupported types"
+    },
+    "req_013_timeout": {
+      "requirement": "30 second response deadline",
+      "test_files": ["response_templates.json"],
+      "test_ids": [
+        "timeout"
+      ],
+      "expected_behavior": "Return 504 after timeout"
+    },
+    "req_014_retry_logic": {
+      "requirement": "Exponential backoff, max 5 retries",
+      "test_files": ["performance_requirements.json"],
+      "test_ids": [
+        "baseline_load",
+        "peak_load"
+      ],
+      "expected_behavior": "Client handles 429 with retry"
+    },
+    "req_015_sanitization": {
+      "requirement": "Sanitize potential XSS and SQL injection in input",
+      "test_files": ["non_functional_test_cases.json"],
+      "test_ids": [
+        "xss_attempt",
+        "sql_injection_attempt"
+      ],
+      "expected_behavior": "Accept input with sanitized content, log safety flags"
+    }
+  }
+}

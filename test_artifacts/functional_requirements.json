@@ -1,0 +1,207 @@
+{
+  "functional_requirements": [
+    {
+      "id": "FR-001",
+      "name": "Intent Field Validation",
+      "description": "Validate intent field is non-empty string, max 64 chars, alphanumeric with underscores",
+      "priority": "high",
+      "test_artifact": "request_validation_cases.json",
+      "test_ids": ["missing_intent", "empty_intent", "intent_too_long", "intent_invalid_chars", "max_intent_value"],
+      "acceptance_criteria": [
+        "Reject empty intent with 400",
+        "Reject intent > 64 chars with 400",
+        "Reject intent with invalid chars with 400",
+        "Accept valid intent"
+      ]
+    },
+    {
+      "id": "FR-002",
+      "name": "Goal Field Validation",
+      "description": "Validate goal field is non-empty string, max 4096 chars",
+      "priority": "high",
+      "test_artifact": "request_validation_cases.json",
+      "test_ids": ["missing_goal", "empty_goal", "goal_too_long"],
+      "acceptance_criteria": [
+        "Reject missing goal with 400",
+        "Reject empty goal with 400",
+        "Reject goal > 4096 chars with 400",
+        "Accept valid goal"
+      ]
+    },
+    {
+      "id": "FR-003",
+      "name": "Context Field Validation",
+      "description": "Validate context is object with string keys and primitive values only",
+      "priority": "high",
+      "test_artifact": "request_validation_cases.json",
+      "test_ids": ["missing_context", "context_wrong_type", "context_nested_object", "context_function", "context_array_value"],
+      "acceptance_criteria": [
+        "Reject missing context with 400",
+        "Reject non-object context with 400",
+        "Reject nested objects in context with 400",
+        "Reject arrays in context with 400",
+        "Accept valid context with primitives"
+      ]
+    },
+    {
+      "id": "FR-004",
+      "name": "Schema Version Validation",
+      "description": "Validate schema_version matches vN pattern",
+      "priority": "high",
+      "test_artifact": "request_validation_cases.json",
+      "test_ids": ["missing_schema_version", "schema_version_invalid_format"],
+      "acceptance_criteria": [
+        "Reject missing schema_version with 400",
+        "Reject invalid format with 400",
+        "Accept valid format (e.g., v1)"
+      ]
+    },
+    {
+      "id": "FR-005",
+      "name": "Constraints Validation",
+      "description": "Validate constraints array: max 32 items, max 256 chars each",
+      "priority": "medium",
+      "test_artifact": "request_validation_cases.json",
+      "test_ids": ["constraints_too_many", "constraint_too_long", "empty_constraint"],
+      "acceptance_criteria": [
+        "Reject > 32 constraints with 400",
+        "Reject constraint > 256 chars with 400",
+        "Reject empty constraint string with 400",
+        "Accept valid constraints"
+      ]
+    },
+    {
+      "id": "FR-006",
+      "name": "Confidence Threshold Validation",
+      "description": "Validate confidence_threshold is float 0.0-1.0",
+      "priority": "medium",
+      "test_artifact": "request_validation_cases.json",
+      "test_ids": ["confidence_threshold_low", "confidence_threshold_high"],
+      "acceptance_criteria": [
+        "Reject < 0.0 with 400",
+        "Reject > 1.0 with 400",
+        "Accept valid range",
+        "Default to 0.5 if omitted"
+      ]
+    },
+    {
+      "id": "FR-007",
+      "name": "Authentication Required",
+      "description": "All requests require valid authentication",
+      "priority": "critical",
+      "test_artifact": "non_functional_test_cases.json",
+      "test_ids": ["auth_required", "invalid_token", "insufficient_scope", "jwt_expired", "jwt_malformed"],
+      "acceptance_criteria": [
+        "Return 401 for missing/invalid token",
+        "Return 403 for insufficient scope"
+      ]
+    },
+    {
+      "id": "FR-008",
+      "name": "Rate Limiting",
+      "description": "Enforce 100 requests per minute per caller_id",
+      "priority": "high",
+      "test_artifact": "performance_requirements.json",
+      "test_ids": ["rate_limit_stress"],
+      "acceptance_criteria": [
+        "Return 429 after 100 requests/minute",
+        "Include retry-after header"
+      ]
+    },
+    {
+      "id": "FR-009",
+      "name": "Audit Record Creation",
+      "description": "Create audit record for every accepted request",
+      "priority": "critical",
+      "test_artifact": "audit_requirements.json",
+      "test_ids": ["audit_record_created", "audit_input_hash", "audit_response_hash", "audit_timestamp_format", "audit_request_id_format", "audit_outcome_values", "audit_safety_flags"],
+      "acceptance_criteria": [
+        "Store audit record before sending response",
+        "Include all required fields",
+        "Generate UUIDv4 request_id",
+        "Generate SHA256 hashes"
+      ]
+    },
+    {
+      "id": "FR-010",
+      "name": "Error Response Format",
+      "description": "All error responses include error and details fields",
+      "priority": "high",
+      "test_artifact": "response_templates.json",
+      "test_ids": ["rejected", "unauthorized", "forbidden", "rate_limited", "internal_error", "service_unavailable"],
+      "acceptance_criteria": [
+        "Include 'error' field with message",
+        "Include 'details' field with specifics",
+        "Include request_id when available",
+        "Include timestamp"
+      ]
+    },
+    {
+      "id": "FR-011",
+      "name": "Response Codes",
+      "description": "Return appropriate HTTP status codes",
+      "priority": "high",
+      "test_artifact": "response_templates.json",
+      "test_ids": ["success", "rejected", "unauthorized", "forbidden", "rate_limited", "internal_error", "service_unavailable", "timeout"],
+      "acceptance_criteria": [
+        "200 for success",
+        "400 for validation failure",
+        "401 for auth required",
+        "403 for forbidden",
+        "429 for rate limited",
+        "500 for internal error",
+        "503 for unavailable"
+      ]
+    },
+    {
+      "id": "FR-012",
+      "name": "Transport Compatibility",
+      "description": "JSON mandatory, Content-Type required",
+      "priority": "high",
+      "test_artifact": "non_functional_test_cases.json",
+      "test_ids": ["json_content_type", "missing_content_type", "unsupported_content_type"],
+      "acceptance_criteria": [
+        "Accept application/json",
+        "Reject missing Content-Type",
+        "Reject unsupported types with 415"
+      ]
+    },
+    {
+      "id": "FR-013",
+      "name": "Request Timeout",
+      "description": "Enforce 30 second response deadline",
+      "priority": "high",
+      "test_artifact": "response_templates.json",
+      "test_ids": ["timeout"],
+      "acceptance_criteria": [
+        "Return 504 after timeout",
+        "Include timeout details"
+      ]
+    },
+    {
+      "id": "FR-014",
+      "name": "Retry Support",
+      "description": "Support exponential backoff retry with max 5 retries",
+      "priority": "medium",
+      "test_artifact": "performance_requirements.json",
+      "test_ids": ["baseline_load", "peak_load"],
+      "acceptance_criteria": [
+        "Client implements exponential backoff",
+        "Max 5 retry attempts",
+        "Respect 429 retry-after"
+      ]
+    },
+    {
+      "id": "FR-015",
+      "name": "XSS/SQL Sanitization",
+      "description": "Sanitize potential XSS and SQL injection in input",
+      "priority": "critical",
+      "test_artifact": "non_functional_test_cases.json",
+      "test_ids": ["xss_attempt", "sql_injection_attempt"],
+      "acceptance_criteria": [
+        "Accept input with sanitized content",
+        "Log safety flags when triggered"
+      ]
+    }
+  ]
+}

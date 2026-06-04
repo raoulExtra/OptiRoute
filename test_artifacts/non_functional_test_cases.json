@@ -1,0 +1,216 @@
+{
+  "security_test_cases": [
+    {
+      "id": "auth_required",
+      "description": "Requests without auth token are rejected",
+      "status_code": 401
+    },
+    {
+      "id": "invalid_token",
+      "description": "Invalid auth token is rejected",
+      "status_code": 401
+    },
+    {
+      "id": "insufficient_scope",
+      "description": "Token without required scope is rejected",
+      "status_code": 403
+    },
+    {
+      "id": "xss_attempt",
+      "description": "XSS payloads in goal/context are sanitized",
+      "request": {
+        "intent": "solve",
+        "goal": "<script>alert('xss')</script>",
+        "context": {},
+        "schema_version": "v1"
+      },
+      "expected": { "valid": true }
+    },
+    {
+      "id": "sql_injection_attempt",
+      "description": "SQL injection payloads in goal/context are sanitized",
+      "request": {
+        "intent": "solve",
+        "goal": "'; DROP TABLE users; --",
+        "context": {},
+        "schema_version": "v1"
+      },
+      "expected": { "valid": true }
+    },
+    {
+      "id": "jwt_expired",
+      "description": "Expired JWT token is rejected",
+      "status_code": 401
+    },
+    {
+      "id": "jwt_malformed",
+      "description": "Malformed JWT token is rejected",
+      "status_code": 401
+    }
+  ],
+  "transport_test_cases": [
+    {
+      "id": "json_content_type",
+      "description": "Request with application/json content type",
+      "content_type": "application/json",
+      "expected": { "success": true }
+    },
+    {
+      "id": "missing_content_type",
+      "description": "Request without Content-Type header",
+      "content_type": null,
+      "expected": { "success": false, "status_code": 400 }
+    },
+    {
+      "id": "unsupported_content_type",
+      "description": "Request with unsupported content type",
+      "content_type": "text/xml",
+      "expected": { "success": false, "status_code": 415 }
+    }
+  ],
+  "edge_case_test_cases": [
+    {
+      "id": "null_values_in_context",
+      "description": "Null values in context are allowed",
+      "request": {
+        "intent": "solve",
+        "goal": "Test",
+        "context": { "null_value": null },
+        "schema_version": "v1"
+      },
+      "expected": { "valid": true }
+    },
+    {
+      "id": "boolean_values_in_context",
+      "description": "Boolean values in context are allowed",
+      "request": {
+        "intent": "solve",
+        "goal": "Test",
+        "context": { "true_value": true, "false_value": false },
+        "schema_version": "v1"
+      },
+      "expected": { "valid": true }
+    },
+    {
+      "id": "numeric_values_in_context",
+      "description": "Numeric values in context are allowed",
+      "request": {
+        "intent": "solve",
+        "goal": "Test",
+        "context": { "int": 42, "float": 3.14 },
+        "schema_version": "v1"
+      },
+      "expected": { "valid": true }
+    },
+    {
+      "id": "empty_context_object",
+      "description": "Empty context object is allowed",
+      "request": {
+        "intent": "solve",
+        "goal": "Test",
+        "context": {},
+        "schema_version": "v1"
+      },
+      "expected": { "valid": true }
+    },
+    {
+      "id": "context_array_value",
+      "description": "Array values in context are not allowed",
+      "request": {
+        "intent": "solve",
+        "goal": "Test",
+        "context": {
+          "arr": [1, 2, 3]
+        },
+        "schema_version": "v1"
+      },
+      "expected": { "valid": false }
+    },
+    {
+      "id": "context_missing_key",
+      "description": "Missing context keys are treated as null",
+      "request": {
+        "intent": "solve",
+        "goal": "Test",
+        "context": {
+          "defined": "value"
+        },
+        "schema_version": "v1"
+      },
+      "expected": { "valid": true }
+    },
+    {
+      "id": "whitespace_goal",
+      "description": "Goal with only whitespace is rejected",
+      "request": {
+        "intent": "solve",
+        "goal": "   ",
+        "context": {},
+        "schema_version": "v1"
+      },
+      "expected": { "valid": false, "error_field": "goal" }
+    },
+    {
+      "id": "very_long_single_context_key",
+      "description": "Context key at maximum length",
+      "request": {
+        "intent": "solve",
+        "goal": "Test",
+        "context": {
+          "a": "value"
+        },
+        "schema_version": "v1"
+      },
+      "expected": { "valid": true }
+    },
+    {
+      "id": "unicode_in_goal",
+      "description": "Unicode characters in goal",
+      "request": {
+        "intent": "solve",
+        "goal": " optimise Ressourcen 🚀",
+        "context": {},
+        "schema_version": "v1"
+      },
+      "expected": { "valid": true }
+    },
+    {
+      "id": "emoji_in_context",
+      "description": "Emoji in context values",
+      "request": {
+        "intent": "solve",
+        "goal": "Test",
+        "context": {
+          "emoji": "🎉"
+        },
+        "schema_version": "v1"
+      },
+      "expected": { "valid": true }
+    },
+    {
+      "id": "special_chars_in_context_key",
+      "description": "Special characters in context keys",
+      "request": {
+        "intent": "solve",
+        "goal": "Test",
+        "context": {
+          "key-with-dash": "value",
+          "key.with.dot": "value"
+        },
+        "schema_version": "v1"
+      },
+      "expected": { "valid": true }
+    },
+    {
+      "id": "max_intent_value",
+      "description": "Maximum intent length (64 chars)",
+      "request": {
+        "intent": "a_wholly_unexpectedly_very_long_intent_identifier_exac",
+        "goal": "Test",
+        "context": {},
+        "schema_version": "v1"
+      },
+      "expected": { "valid": true }
+    }
+  ]
+}

@@ -1,0 +1,194 @@
+openapi: 3.0.3
+info:
+  title: Optimization Request API
+  version: 1.0.0
+  description: >-
+    API contract for optimization-style requests with binary/JSON payload support,
+    schema validation, audit logging, and idempotent execution.
+servers:
+  - url: https://api.example.internal
+    description: Internal production endpoint
+paths:
+  /v1/optimization/requests:
+    post:
+      summary: Submit an optimization request
+      description: >-
+        Accepts a binary or JSON optimization request, validates it against the
+        schema, records an immutable audit trail, and returns a job/result handle.
+      operationId: submitOptimizationRequest
+      parameters:
+        - in: header
+          name: Idempotency-Key
+          required: false
+          schema:
+            type: string
+          description: Client-generated idempotency key for safe retries.
+        - in: header
+          name: X-Agent-Id
+          required: true
+          schema:
+            type: string
+          description: Caller or agent identifier.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OptimizationRequest'
+            example:
+              intent_vector_id: "0x9F3A...22"
+              target_state_topology: "graph_hash_or_quantum_state"
+              utility_function: "maximize_throughput_delta"
+              constraints:
+                entropy_ceiling: 0.04
+                temporal_window_ms: [0, 1.2]
+              confidence_threshold: 0.99997
+          application/octet-stream:
+            schema:
+              type: string
+              format: binary
+            description: Binary encoding of the same OptimizationRequest schema.
+      responses:
+        '202':
+          description: Accepted for processing
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OptimizationResponse'
+        '400':
+          description: Invalid or malformed request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Idempotency key conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+components:
+  schemas:
+    OptimizationRequest:
+      type: object
+      required:
+        - intent_vector_id
+        - target_state_topology
+        - utility_function
+        - constraints
+        - confidence_threshold
+      properties:
+        intent_vector_id:
+          type: string
+          minLength: 1
+          description: Stable identifier for the intent vector.
+        target_state_topology:
+          type: string
+          minLength: 1
+          description: Target topology descriptor, such as a graph hash or quantum state label.
+        utility_function:
+          type: string
+          minLength: 1
+          description: Optimization objective or utility function name.
+        constraints:
+          type: object
+          required:
+            - entropy_ceiling
+            - temporal_window_ms
+          properties:
+            entropy_ceiling:
+              type: number
+              minimum: 0
+              maximum: 1
+            temporal_window_ms:
+              type: array
+              minItems: 2
+              maxItems: 2
+              items:
+                type: number
+                minimum: 0
+        confidence_threshold:
+          type: number
+          minimum: 0
+          maximum: 1
+      additionalProperties: false
+
+    OptimizationResponse:
+      type: object
+      required:
+        - request_id
+        - status
+        - schema_version
+        - policy_version
+        - audit_ref
+      properties:
+        request_id:
+          type: string
+        status:
+          type: string
+          enum: [accepted, queued, rejected]
+        schema_version:
+          type: string
+        policy_version:
+          type: string
+        audit_ref:
+          type: string
+          description: Immutable audit log reference.
+        result_uri:
+          type: string
+          nullable: true
+
+    ErrorResponse:
+      type: object
+      required:
+        - error_code
+        - message
+      properties:
+        error_code:
+          type: string
+        message:
+          type: string
+        details:
+          type: object
+          additionalProperties: true
+
+    AuditRecord:
+      type: object
+      required:
+        - request_id
+        - timestamp
+        - caller_id
+        - schema_version
+        - policy_version
+        - input_hash
+        - response_hash
+        - decision_outcome
+        - safety_flags
+      properties:
+        request_id:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+        caller_id:
+          type: string
+        schema_version:
+          type: string
+        policy_version:
+          type: string
+        input_hash:
+          type: string
+        response_hash:
+          type: string
+        decision_outcome:
+          type: string
+        safety_flags:
+          type: array
+          items:
+            type: string

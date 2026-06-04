@@ -1,0 +1,148 @@
+{
+  "response_templates": [
+    {
+      "id": "success",
+      "description": "Successful response with result",
+      "status_code": 200,
+      "body": {
+        "request_id": "550e8400-e29b-41d4-a716-446655440000",
+        "outcome": "success",
+        "result": {
+          "status": "completed",
+          "data": { "message": "Operation completed" }
+        },
+        "timestamp": "2026-06-04T07:16:17Z"
+      }
+    },
+    {
+      "id": "success_with_array",
+      "description": "Success with array result",
+      "status_code": 200,
+      "body": {
+        "request_id": "550e8400-e29b-41d4-a716-446655440001",
+        "outcome": "success",
+        "result": {
+          "items": [1, 2, 3, 4, 5]
+        },
+        "timestamp": "2026-06-04T07:16:18Z"
+      }
+    },
+    {
+      "id": "rejected",
+      "description": "Request rejected by validation",
+      "status_code": 400,
+      "body": {
+        "request_id": "550e8400-e29b-41d4-a716-446655440002",
+        "outcome": "rejected",
+        "error": "Validation failed",
+        "details": {
+          "field": "intent",
+          "reason": "Intent contains invalid characters"
+        },
+        "timestamp": "2026-06-04T07:16:19Z"
+      }
+    },
+    {
+      "id": "unauthorized",
+      "description": "Authentication required",
+      "status_code": 401,
+      "body": {
+        "request_id": "550e8400-e29b-41d4-a716-446655440003",
+        "outcome": "rejected",
+        "error": "Authentication required",
+        "details": { "reason": "Missing or invalid authorization header" },
+        "timestamp": "2026-06-04T07:16:20Z"
+      }
+    },
+    {
+      "id": "forbidden",
+      "description": "Insufficient permissions",
+      "status_code": 403,
+      "body": {
+        "request_id": "550e8400-e29b-41d4-a716-446655440004",
+        "outcome": "rejected",
+        "error": "Insufficient permissions",
+        "details": { "required_scope": "agent.process" },
+        "timestamp": "2026-06-04T07:16:21Z"
+      }
+    },
+    {
+      "id": "rate_limited",
+      "description": "Rate limit exceeded",
+      "status_code": 429,
+      "body": {
+        "request_id": "550e8400-e29b-41d4-a716-446655440005",
+        "outcome": "rejected",
+        "error": "Rate limit exceeded",
+        "details": {
+          "limit": 100,
+          "window_seconds": 60,
+          "reset_at": "2026-06-04T07:17:00Z"
+        },
+        "timestamp": "2026-06-04T07:16:22Z"
+      }
+    },
+    {
+      "id": "internal_error",
+      "description": "Internal server error",
+      "status_code": 500,
+      "body": {
+        "request_id": "550e8400-e29b-41d4-a716-446655440006",
+        "outcome": "failed",
+        "error": "Internal server error",
+        "details": { "trace_id": "abc123" },
+        "timestamp": "2026-06-04T07:16:23Z"
+      }
+    },
+    {
+      "id": "service_unavailable",
+      "description": "Service temporarily unavailable",
+      "status_code": 503,
+      "body": {
+        "request_id": "550e8400-e29b-41d4-a716-446655440007",
+        "outcome": "failed",
+        "error": "Service temporarily unavailable",
+        "details": { "retry_after_seconds": 30 },
+        "timestamp": "2026-06-04T07:16:24Z"
+      }
+    },
+    {
+      "id": "timeout",
+      "description": "Request timeout",
+      "status_code": 504,
+      "body": {
+        "request_id": "550e8400-e29b-41d4-a716-446655440008",
+        "outcome": "timeout",
+        "error": "Request processing timed out",
+        "details": { "timeout_seconds": 30 },
+        "timestamp": "2026-06-04T07:16:25Z"
+      }
+    }
+  ],
+  "error_response_cases": [
+    {
+      "id": "malformed_json",
+      "description": "Malformed JSON body",
+      "status_code": 400,
+      "body": {
+        "request_id": null,
+        "outcome": "rejected",
+        "error": "Malformed JSON",
+        "details": { "parse_error": "Unexpected token at position 10" },
+        "timestamp": "2026-06-04T07:16:26Z"
+      }
+    },
+    {
+      "id": "unsupported_media_type",
+      "description": "Unsupported Content-Type",
+      "status_code": 415,
+      "body": {
+        "request_id": null,
+        "outcome": "rejected",
+        "error": "Unsupported media type",
+        "details": { "content_type": "text/xml" },
+        "timestamp": "2026-06-04T07:16:27Z"
+      }
+    }
+  ]
+}

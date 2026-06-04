@@ -1,0 +1,108 @@
+{
+  "integration_test_scenarios": [
+    {
+      "id": "happy_path_solve",
+      "description": "Complete happy path for solve intent",
+      "steps": [
+        "Send valid request with intent=solve",
+        "Receive 200 response",
+        "Verify audit record created",
+        "Verify response contains result"
+      ],
+      "request": {
+        "intent": "solve",
+        "goal": "Find optimal solution for resource allocation",
+        "context": {
+          "resources": 100,
+          "constraints": ["budget > 0"]
+        },
+        "schema_version": "v1"
+      }
+    },
+    {
+      "id": "optimize_workflow",
+      "description": "Optimization workflow with constraints",
+      "steps": [
+        "Send request with intent=optimize",
+        "Verify response includes optimization result",
+        "Verify audit includes input_hash and output_hash"
+      ],
+      "request": {
+        "intent": "optimize",
+        "goal": "Minimize cost while maximizing throughput",
+        "context": {
+          "current_cost": 5000,
+          "target_throughput": 1000
+        },
+        "schema_version": "v1",
+        "constraints": ["cost < 10000", "throughput > 500"],
+        "confidence_threshold": 0.9
+      }
+    },
+    {
+      "id": "decide_workflow",
+      "description": "Decision support workflow",
+      "steps": [
+        "Send request with intent=decide",
+        "Verify response includes decision and rationale"
+      ],
+      "request": {
+        "intent": "decide",
+        "goal": "Choose best vendor for contract",
+        "context": {
+          "vendors": 3,
+          "budget": 100000
+        },
+        "schema_version": "v1"
+      }
+    },
+    {
+      "id": "validation_failure_workflow",
+      "description": "Handle validation errors gracefully",
+      "steps": [
+        "Send request with invalid intent",
+        "Receive 400 response",
+        "Verify error response format",
+        "Verify no audit record created"
+      ],
+      "request": {
+        "intent": "invalid-intent!",
+        "goal": "Test",
+        "context": {},
+        "schema_version": "v1"
+      }
+    },
+    {
+      "id": "authentication_failure_workflow",
+      "description": "Handle missing authentication",
+      "steps": [
+        "Send request without Authorization header",
+        "Receive 401 response",
+        "Verify error response"
+      ],
+      "request": {
+        "intent": "solve",
+        "goal": "Test",
+        "context": {},
+        "schema_version": "v1"
+      },
+      "skip_auth": true
+    },
+    {
+      "id": "rate_limit_workflow",
+      "description": "Handle rate limiting",
+      "steps": [
+        "Send 101 requests rapidly",
+        "Receive 429 on 101st request",
+        "Verify retry-after header present"
+      ],
+      "request": {
+        "intent": "solve",
+        "goal": "Test rate limit",
+        "context": {},
+        "schema_version": "v1"
+      },
+      "send_count": 101
+    }
+  ]
+}

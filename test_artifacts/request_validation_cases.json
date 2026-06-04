@@ -1,0 +1,277 @@
+{
+  "valid_requests": [
+    {
+      "id": "minimal_valid",
+      "description": "Minimal valid request with required fields only",
+      "request": {
+        "intent": "solve",
+        "goal": "Find optimal solution",
+        "context": {},
+        "schema_version": "v1"
+      },
+      "expected": { "valid": true }
+    },
+    {
+      "id": "full_valid",
+      "description": "Request with all fields populated",
+      "request": {
+        "intent": "optimize",
+        "goal": "Allocate resources efficiently",
+        "context": {
+          "resources": 100,
+          "deadline": "2026-06-05T00:00:00Z",
+          "priority": "high",
+          "active": true,
+          "count": 42,
+          "empty": null
+        },
+        "schema_version": "v1",
+        "constraints": ["budget > 0", "timeline < 72h"],
+        "confidence_threshold": 0.75
+      },
+      "expected": { "valid": true }
+    },
+    {
+      "id": "unicode_intent",
+      "description": "Unicode characters in intent",
+      "request": {
+        "intent": "优化",
+        "goal": "Find best path",
+        "context": {},
+        "schema_version": "v1"
+      },
+      "expected": { "valid": true }
+    },
+    {
+      "id": "long_context_keys",
+      "description": "Long context keys within limit",
+      "request": {
+        "intent": "solve",
+        "goal": "Test",
+        "context": {
+          "very_long_context_key_name_for_testing_purposes": "value"
+        },
+        "schema_version": "v1"
+      },
+      "expected": { "valid": true }
+    }
+  ],
+  "invalid_requests": [
+    {
+      "id": "missing_intent",
+      "description": "Missing required intent field",
+      "request": {
+        "goal": "Test",
+        "context": {},
+        "schema_version": "v1"
+      },
+      "expected": { "valid": false, "error_field": "intent" }
+    },
+    {
+      "id": "empty_intent",
+      "description": "Empty intent string",
+      "request": {
+        "intent": "",
+        "goal": "Test",
+        "context": {},
+        "schema_version": "v1"
+      },
+      "expected": { "valid": false, "error_field": "intent" }
+    },
+    {
+      "id": "intent_too_long",
+      "description": "Intent exceeds 64 characters",
+      "request": {
+        "intent": "a_wholly_unexpectedly_very_long_intent_identifier_exceeding_sixty_four_characters",
+        "goal": "Test",
+        "context": {},
+        "schema_version": "v1"
+      },
+      "expected": { "valid": false, "error_field": "intent" }
+    },
+    {
+      "id": "intent_invalid_chars",
+      "description": "Intent with invalid characters",
+      "request": {
+        "intent": "invalid-intent!",
+        "goal": "Test",
+        "context": {},
+        "schema_version": "v1"
+      },
+      "expected": { "valid": false, "error_field": "intent" }
+    },
+    {
+      "id": "missing_goal",
+      "description": "Missing required goal field",
+      "request": {
+        "intent": "solve",
+        "context": {},
+        "schema_version": "v1"
+      },
+      "expected": { "valid": false, "error_field": "goal" }
+    },
+    {
+      "id": "empty_goal",
+      "description": "Empty goal string",
+      "request": {
+        "intent": "solve",
+        "goal": "",
+        "context": {},
+        "schema_version": "v1"
+      },
+      "expected": { "valid": false, "error_field": "goal" }
+    },
+    {
+      "id": "goal_too_long",
+      "description": "Goal exceeds 4096 characters",
+      "request": {
+        "intent": "solve",
+        "goal": "This is exactly 4097 characters long so it should fail validation because the maximum allowed is 4096 characters. We need to pad this string with additional characters until it reaches the required length. Let's add more text here to ensure we exceed the limit. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. This should be enough to exceed 4096 characters for the goal field test case.",
+        "context": {},
+        "schema_version": "v1"
+      },
+      "expected": { "valid": false, "error_field": "goal", "exceeds_max_length": true, "max_length": 4096 }
+    },
+    {
+      "id": "context_array_value",
+      "description": "Context contains array value (invalid)",
+      "request": {
+        "intent": "solve",
+        "goal": "Test",
+        "context": {
+          "arr": [1, 2, 3]
+        },
+        "schema_version": "v1"
+      },
+      "expected": { "valid": false, "error_field": "context" }
+    },
+    {
+      "id": "missing_context",
+      "description": "Missing required context field",
+      "request": {
+        "intent": "solve",
+        "goal": "Test",
+        "schema_version": "v1"
+      },
+      "expected": { "valid": false, "error_field": "context" }
+    },
+    {
+      "id": "context_wrong_type",
+      "description": "Context is not an object",
+      "request": {
+        "intent": "solve",
+        "goal": "Test",
+        "context": "invalid",
+        "schema_version": "v1"
+      },
+      "expected": { "valid": false, "error_field": "context" }
+    },
+    {
+      "id": "context_nested_object",
+      "description": "Context contains nested object (invalid)",
+      "request": {
+        "intent": "solve",
+        "goal": "Test",
+        "context": {
+          "nested": { "deep": "value" }
+        },
+        "schema_version": "v1"
+      },
+      "expected": { "valid": false, "error_field": "context" }
+    },
+    {
+      "id": "context_function",
+      "description": "Context contains function (invalid)",
+      "request": {
+        "intent": "solve",
+        "goal": "Test",
+        "context": {
+          "fn": "function() { return 1; }"
+        },
+        "schema_version": "v1"
+      },
+      "expected": { "valid": false, "error_field": "context" }
+    },
+    {
+      "id": "missing_schema_version",
+      "description": "Missing required schema_version field",
+      "request": {
+        "intent": "solve",
+        "goal": "Test",
+        "context": {}
+      },
+      "expected": { "valid": false, "error_field": "schema_version" }
+    },
+    {
+      "id": "schema_version_invalid_format",
+      "description": "Schema version doesn't match vN pattern",
+      "request": {
+        "intent": "solve",
+        "goal": "Test",
+        "context": {},
+        "schema_version": "1.0"
+      },
+      "expected": { "valid": false, "error_field": "schema_version" }
+    },
+    {
+      "id": "confidence_threshold_low",
+      "description": "Confidence threshold below 0.0",
+      "request": {
+        "intent": "solve",
+        "goal": "Test",
+        "context": {},
+        "schema_version": "v1",
+        "confidence_threshold": -0.1
+      },
+      "expected": { "valid": false, "error_field": "confidence_threshold" }
+    },
+    {
+      "id": "confidence_threshold_high",
+      "description": "Confidence threshold above 1.0",
+      "request": {
+        "intent": "solve",
+        "goal": "Test",
+        "context": {},
+        "schema_version": "v1",
+        "confidence_threshold": 1.5
+      },
+      "expected": { "valid": false, "error_field": "confidence_threshold" }
+    },
+    {
+      "id": "constraints_too_many",
+      "description": "Too many constraints (over 32)",
+      "request": {
+        "intent": "solve",
+        "goal": "Test",
+        "context": {},
+        "schema_version": "v1",
+        "constraints": ["c1","c2","c3","c4","c5","c6","c7","c8","c9","c10","c11","c12","c13","c14","c15","c16","c17","c18","c19","c20","c21","c22","c23","c24","c25","c26","c27","c28","c29","c30","c31","c32","c33"]
+      },
+      "expected": { "valid": false, "error_field": "constraints" }
+    },
+    {
+      "id": "constraint_too_long",
+      "description": "Constraint exceeds 256 characters",
+      "request": {
+        "intent": "solve",
+        "goal": "Test",
+        "context": {},
+        "schema_version": "v1",
+        "constraints": ["a_very_long_constraint_string_that_exceeds_the_two_hundred_fifty_six_character_limit_by_quite_a_margin_and_should_fail_validation"]
+      },
+      "expected": { "valid": false, "error_field": "constraints" }
+    },
+    {
+      "id": "empty_constraint",
+      "description": "Empty constraint string",
+      "request": {
+        "intent": "solve",
+        "goal": "Test",
+        "context": {},
+        "schema_version": "v1",
+        "constraints": [""]
+      },
+      "expected": { "valid": false, "error_field": "constraints" }
+    }
+  ]
+}

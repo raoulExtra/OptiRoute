@@ -1,0 +1,74 @@
+{
+  "error_response_cases": [
+    {
+      "id": "malformed_json_missing_comma",
+      "description": "Malformed JSON with missing comma",
+      "raw_body": "{\"intent\": \"solve\" \"goal\": \"test\"}",
+      "status_code": 400,
+      "error_type": "parse_error"
+    },
+    {
+      "id": "malformed_json_trailing_comma",
+      "description": "Malformed JSON with trailing comma",
+      "raw_body": "{\"intent\": \"solve\", \"goal\": \"test\", \"context\": {}, \"schema_version\": \"v1\",}",
+      "status_code": 400,
+      "error_type": "parse_error"
+    },
+    {
+      "id": "malformed_json_unquoted_key",
+      "description": "Malformed JSON with unquoted key",
+      "raw_body": "{intent: \"solve\", \"goal\": \"test\"}",
+      "status_code": 400,
+      "error_type": "parse_error"
+    },
+    {
+      "id": "malformed_json_unquoted_value",
+      "description": "Malformed JSON with unquoted string value",
+      "raw_body": "{\"intent\": solve, \"goal\": \"test\"}",
+      "status_code": 400,
+      "error_type": "parse_error"
+    },
+    {
+      "id": "empty_body",
+      "description": "Empty request body",
+      "raw_body": "",
+      "status_code": 400,
+      "error_type": "empty_body"
+    },
+    {
+      "id": "null_body",
+      "description": "Null request body",
+      "raw_body": null,
+      "status_code": 400,
+      "error_type": "null_body"
+    },
+    {
+      "id": "wrong_root_type_array",
+      "description": "JSON array instead of object",
+      "raw_body": "[]",
+      "status_code": 400,
+      "error_type": "wrong_root_type"
+    },
+    {
+      "id": "wrong_root_type_string",
+      "description": "JSON string instead of object",
+      "raw_body": "\"hello\"",
+      "status_code": 400,
+      "error_type": "wrong_root_type"
+    },
+    {
+      "id": "duplicate_keys",
+      "description": "JSON with duplicate keys (last wins)",
+      "raw_body": "{\"intent\": \"solve\", \"intent\": \"optimize\"}",
+      "status_code": 400,
+      "error_type": "duplicate_keys"
+    },
+    {
+      "id": "unicode_bom",
+      "description": "JSON with Unicode BOM",
+      "raw_body": "\uFEFF{\"intent\": \"solve\", \"goal\": \"test\", \"context\": {}, \"schema_version\": \"v1\"}",
+      "status_code": 400,
+      "error_type": "unicode_bom"
+    }
+  ]
+}

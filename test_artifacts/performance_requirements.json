@@ -1,0 +1,51 @@
+{
+  "performance_requirements": {
+    "validation": {
+      "max_time_ms": 10,
+      "description": "Request validation must complete within 10ms for valid input"
+    },
+    "response_time": {
+      "p50_ms": 100,
+      "p95_ms": 500,
+      "p99_ms": 1000,
+      "description": "Response time percentiles"
+    },
+    "throughput": {
+      "min_rps": 100,
+      "description": "Minimum requests per second for valid requests"
+    }
+  },
+  "load_test_cases": [
+    {
+      "id": "baseline_load",
+      "description": "Baseline load test",
+      "concurrent_requests": 10,
+      "duration_seconds": 30,
+      "expected_success_rate": 0.99
+    },
+    {
+      "id": "peak_load",
+      "description": "Peak load test",
+      "concurrent_requests": 100,
+      "duration_seconds": 60,
+      "expected_success_rate": 0.95
+    }
+  ],
+  "stress_test_cases": [
+    {
+      "id": "rate_limit_stress",
+      "description": "Verify rate limiting under stress",
+      "requests_per_second": 200,
+      "duration_seconds": 10,
+      "expected_429_rate": "> 0.5"
+    }
+  ],
+  "memory_requirements": {
+    "max_heap_per_request_kb": 100,
+    "description": "Maximum heap memory per request"
+  },
+  "concurrency_requirements": {
+    "min_concurrent_connections": 1000,
+    "description": "Minimum concurrent connections supported"
+  }
+}

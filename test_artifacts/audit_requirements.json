@@ -1,0 +1,77 @@
+{
+  "audit_test_cases": [
+    {
+      "id": "audit_record_created",
+      "description": "Verify audit record is created for every valid request",
+      "steps": [
+        "Send valid request",
+        "Check audit log contains record with matching request_id",
+        "Verify all required fields are present"
+      ],
+      "required_fields": [
+        "request_id",
+        "timestamp",
+        "caller_id",
+        "schema_version",
+        "policy_version",
+        "input_hash",
+        "response_hash",
+        "outcome",
+        "safety_flags"
+      ]
+    },
+    {
+      "id": "audit_input_hash",
+      "description": "Verify input hash is SHA256 of normalized request",
+      "steps": [
+        "Send request with known body",
+        "Calculate SHA256 of normalized JSON",
+        "Compare with audit input_hash"
+      ]
+    },
+    {
+      "id": "audit_response_hash",
+      "description": "Verify response hash is SHA256 of normalized response",
+      "steps": [
+        "Send request",
+        "Calculate SHA256 of normalized response body",
+        "Compare with audit response_hash"
+      ]
+    },
+    {
+      "id": "audit_timestamp_format",
+      "description": "Verify timestamp is ISO 8601 UTC",
+      "steps": [
+        "Send request",
+        "Check timestamp matches format: YYYY-MM-DDTHH:MM:SSZ"
+      ]
+    },
+    {
+      "id": "audit_request_id_format",
+      "description": "Verify request_id is UUIDv4",
+      "steps": [
+        "Send request",
+        "Check request_id matches UUIDv4 pattern"
+      ]
+    },
+    {
+      "id": "audit_outcome_values",
+      "description": "Verify outcome values are valid",
+      "valid_values": ["success", "rejected", "failed", "timeout"]
+    },
+    {
+      "id": "audit_safety_flags",
+      "description": "Verify safety flags are populated when triggered",
+      "steps": [
+        "Send request that triggers safety rule",
+        "Check safety_flags array contains triggered rule"
+      ]
+    }
+  ],
+  "audit_storage_requirements": {
+    "retention_days": 90,
+    "availability": "99.9%",
+    "searchable_by": ["request_id", "timestamp", "caller_id"],
+    "append_only": true
+  }
+}
